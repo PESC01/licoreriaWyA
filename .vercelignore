@@ -1,0 +1,6 @@
+licoreria-yacuiba.sqlite
+supabase/
+supabase/.temp/
+README.md
+.git/
+.DS_Store
