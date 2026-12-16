@@ -192,6 +192,7 @@
       const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
       const money=n=>`Bs ${new Intl.NumberFormat('es-BO',{maximumFractionDigits:0}).format(n||0)}`;
       const moneyExact=n=>`Bs ${new Intl.NumberFormat('es-BO',{minimumFractionDigits:2,maximumFractionDigits:2}).format(n||0)}`;
+      const moneyPreview=n=>{const value=cents(n)/100;const decimals=Number.isInteger(value)?0:2;return `Bs ${new Intl.NumberFormat('es-BO',{minimumFractionDigits:decimals,maximumFractionDigits:decimals}).format(value||0)}`};
       const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
       const isToday=d=>new Date(d).toDateString()===new Date().toDateString();
       function timestampInMicroseconds(value){const milliseconds=Date.parse(value);if(!Number.isFinite(milliseconds))return NaN;const fractional=String(value).match(/\.(\d+)/),microseconds=fractional?Number((fractional[1]+'000000').slice(0,6)):0;return Math.floor(milliseconds/1000)*1000000+microseconds}
@@ -311,7 +312,7 @@
         const validLines=parsed.length>0&&parsed.every(item=>item.product&&Number.isInteger(item.quantity)&&item.quantity>0&&Number.isFinite(item.unitPrice)&&item.unitPrice>0&&Number.isFinite(item.total)),total=cents(parsed.reduce((sum,item)=>sum+cents(item.total),0))/100,payment=body.querySelector('[name=payment]').value,mixed=payment==='Mixto',splitInputs=[...body.querySelectorAll('[name=cashAmount],[name=cardAmount],[name=transferAmount]')],validAmounts=splitPaymentAmounts(payment,total,splitInputs.map(input=>input.value))!==null;
         body.querySelector('#saleSplit').hidden=!mixed;splitInputs.forEach(input=>input.required=mixed);
         const profit=parsed.reduce((sum,item)=>sum+item.quantity*(item.unitPrice-saleItemCostBasis(item.original&&item.original.productId===item.product.id?item.original:null,item.product)),0);
-        preview.textContent=`${parsed.length} producto(s) · ${moneyExact(total)}${isAdmin()?` · Ganancia: ${moneyExact(profit)}`:''}${!stockValid?' · Stock insuficiente':''}`;
+        preview.textContent=`${parsed.length} producto(s) · ${moneyPreview(total)}${isAdmin()?` · Ganancia: ${moneyPreview(profit)}`:''}${!stockValid?' · Stock insuficiente':''}`;
         body.querySelector('#saleSplitHint').textContent=mixed?(validAmounts?'Distribución completa.':`Distribuye ${moneyExact(total)} entre los métodos de pago.`):'';$('#submitModal').disabled=!validLines||!stockValid||!payment||mixed&&!validAmounts
       }
       function closeModal(){$('#modalBackdrop').classList.remove('open');$('#entryForm').reset()}
